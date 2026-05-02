@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y Condiciones | Alaia Boutique</title>
+    <style>
+        :root { --color-primario: #F6DFE3; --color-secundario: #f94165; --color-neutro: #ffffff; --texto-oscuro: #2c2c2c; --gris-claro: #f4f4f4; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--color-neutro); color: var(--texto-oscuro); display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: var(--color-primario); padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .logo { font-size: 28px; font-weight: bold; color: var(--texto-oscuro); text-decoration: none; letter-spacing: 2px; }
+        .logo span { color: var(--color-secundario); }
+        nav ul { list-style: none; display: flex; gap: 20px; align-items: center;}
+        nav ul li a { text-decoration: none; color: var(--texto-oscuro); font-weight: 600; transition: color 0.3s ease; }
+        nav ul li a:hover { color: var(--color-secundario); }
+        
+        .contenedor-terminos { max-width: 900px; margin: 50px auto; padding: 40px; background-color: var(--color-neutro); border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 1px solid #eee; flex: 1; }
+        .contenedor-terminos h1 { color: var(--color-secundario); margin-bottom: 30px; text-align: center; font-size: 2.2rem; }
+        .ultima-actualizacion { text-align: center; color: #888; font-style: italic; margin-bottom: 40px; }
+        
+        .seccion-legal { margin-bottom: 30px; }
+        .seccion-legal h3 { color: var(--texto-oscuro); margin-bottom: 15px; font-size: 1.3rem; border-bottom: 2px solid var(--color-primario); padding-bottom: 8px; display: inline-block; }
+        .seccion-legal p { line-height: 1.8; color: #555; margin-bottom: 15px; text-align: justify; }
+        
+        footer { background-color: var(--texto-oscuro); color: var(--color-neutro); text-align: center; padding: 20px 0; margin-top: auto; }
+        footer a { color: var(--color-primario); text-decoration: none; margin: 0 10px; transition: color 0.3s; }
+        footer a:hover { color: var(--color-secundario); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Alaia <span>Boutique</span></a>
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="carrito.html">Mi Carrito 🛒</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="contenedor-terminos">
+        <h1>Términos y Condiciones de Uso</h1>
+        <p class="ultima-actualizacion">Última actualización: Mayo de 2026</p>
+
+        <div class="seccion-legal">
+            <h3>1. Naturaleza del Servicio</h3>
+            <p>La presente página web opera exclusivamente como una plataforma digital para la compra y reserva de artículos de moda. El uso de este portal garantiza la separación de la mercancía del inventario general a nombre del cliente, asegurando su disponibilidad hasta el momento de su retiro en nuestra sede física ubicada en San Juan de Colón, estado Táchira.</p>
+        </div>
+
+        <div class="seccion-legal">
+            <h3>2. Políticas de Envío (Sin Servicio de Delivery)</h3>
+            <p>Se deja constancia expresa de que Alaia Boutique <strong>no cuenta con servicio de delivery ni envíos a domicilio</strong> a nivel local, regional o nacional. Toda compra procesada a través de nuestra pasarela de pago virtual requiere obligatoriamente que el titular, o una persona autorizada previamente, se dirija de manera presencial a nuestra tienda para retirar los artículos adquiridos.</p>
+        </div>
+
+        <div class="seccion-legal">
+            <h3>3. Responsabilidad sobre la Mercancía</h3>
+            <p>Alaia Boutique garantiza el perfecto estado de las prendas y accesorios al momento de la entrega en nuestro mostrador. Sin embargo, una vez que el cliente revisa, acepta y retira el producto de nuestras instalaciones, la empresa se exime de toda responsabilidad por daños, manchas, rupturas, extravíos o cualquier alteración sufrida por la mercancía. No se aceptarán reclamos por deterioro posterior a la salida de la tienda.</p>
+        </div>
+
+        <div class="seccion-legal">
+            <h3>4. Prohibición de Reventa</h3>
+            <p>Los productos comercializados por Alaia Boutique están destinados exclusivamente para el uso personal del consumidor final. Al aceptar estos términos, el cliente acuerda de manera irrevocable que las prendas adquiridas <strong>no podrán ser objeto de reventa comercial</strong>, distribución al por mayor, ni utilizadas para abastecer negocios de terceros bajo ninguna circunstancia. Alaia Boutique se reserva el derecho de vetar o cancelar compras de usuarios que infrinjan esta normativa.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Alaia Boutique. Todos los derechos reservados.</p>
+        <div style="margin-top: 10px;">
+            <a href="terminos.html">Términos y Condiciones</a>
+        </div>
+    </footer>
+</body>
+</html>

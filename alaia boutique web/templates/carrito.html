@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Carrito | Alaia Boutique</title>
+    <style>
+        :root { --color-primario: #F6DFE3; --color-secundario: #f94165; --color-neutro: #ffffff; --texto-oscuro: #2c2c2c; --gris-claro: #f4f4f4; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--color-neutro); color: var(--texto-oscuro); display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: var(--color-primario); padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .logo { font-size: 28px; font-weight: bold; color: var(--texto-oscuro); text-decoration: none; letter-spacing: 2px; }
+        .logo span { color: var(--color-secundario); }
+        nav ul { list-style: none; display: flex; gap: 20px; align-items: center;}
+        nav ul li a { text-decoration: none; color: var(--texto-oscuro); font-weight: 600; transition: color 0.3s ease; }
+        nav ul li a:hover { color: var(--color-secundario); }
+        .contenedor-carrito { max-width: 800px; margin: 50px auto; padding: 20px; width: 100%; flex: 1; }
+        h2 { color: var(--color-secundario); margin-bottom: 20px; border-bottom: 2px solid var(--color-primario); padding-bottom: 10px; }
+        .lista-carrito { list-style: none; margin-bottom: 30px; }
+        .item-carrito { display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: var(--gris-claro); margin-bottom: 10px; border-radius: 8px; }
+        .item-info { font-size: 1.1rem; }
+        .item-precio { font-weight: bold; color: var(--color-secundario); }
+        .btn-eliminar { background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .resumen { text-align: right; font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; }
+        .btn-comprar { padding: 15px 30px; background-color: var(--texto-oscuro); color: var(--color-neutro); border: none; border-radius: 25px; font-size: 1.2rem; font-weight: bold; cursor: pointer; width: 100%; transition: background-color 0.3s; }
+        .btn-comprar:hover { background-color: #000000; }
+        .mensaje-vacio { text-align: center; color: #888; font-size: 1.2rem; padding: 40px; }
+        footer { background-color: var(--texto-oscuro); color: var(--color-neutro); text-align: center; padding: 20px 0; margin-top: auto; }
+        footer a { color: var(--color-primario); text-decoration: none; margin: 0 10px; transition: color 0.3s; }
+        footer a:hover { color: var(--color-secundario); }
+        #toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background-color: var(--color-primario); color: var(--color-secundario); border-left: 5px solid var(--color-secundario); padding: 15px 25px; border-radius: 5px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); font-weight: bold; font-size: 1rem; display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateX(-50px); transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast.mostrar { opacity: 1; transform: translateX(0); }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal-pasarela { background: var(--color-neutro); width: 90%; max-width: 500px; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; }
+        .cerrar-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; transition: color 0.3s; }
+        .cerrar-modal:hover { color: var(--color-secundario); }
+        .modal-pasarela h3 { color: var(--texto-oscuro); margin-bottom: 20px; text-align: center; font-size: 1.6rem; }
+        .selector-pago { display: flex; gap: 10px; margin-bottom: 25px; }
+        .btn-metodo { flex: 1; padding: 12px; background: var(--gris-claro); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; color: var(--texto-oscuro); transition: all 0.3s; }
+        .btn-metodo.activo { background: var(--color-primario); border-color: var(--color-secundario); color: var(--color-secundario); }
+        .formulario-pago { display: none; }
+        .formulario-pago.activo { display: block; }
+        .grupo-input { margin-bottom: 15px; }
+        .grupo-input label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: bold; color: #555; }
+        .grupo-input input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.3s; }
+        .grupo-input input:focus { border-color: var(--color-secundario); }
+        .fila-inputs { display: flex; gap: 15px; }
+        .grupo-terminos { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; margin-bottom: 20px; }
+        .grupo-terminos input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; margin-top: 2px; }
+        .grupo-terminos label { font-size: 0.9rem; color: #555; cursor: pointer; line-height: 1.4; }
+        .grupo-terminos a { color: var(--color-secundario); font-weight: bold; text-decoration: none; }
+        .grupo-terminos a:hover { text-decoration: underline; }
+        .btn-procesar { width: 100%; padding: 15px; background: var(--color-secundario); color: white; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .btn-procesar:hover { background: #d82b4d; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Alaia <span>Boutique</span></a>
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="carrito.html" style="color: var(--color-secundario);">Mi Carrito 🛒</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="contenedor-carrito">
+        <h2>Tu Carrito de Compras</h2>
+        <ul class="lista-carrito" id="contenedor-items"></ul>
+        <div class="resumen" id="resumen-total">Total: $0.00</div>
+        <button class="btn-comprar" onclick="abrirPasarela()">Ir a Pagar</button>
+    </div>
+
+    <div class="modal-overlay" id="modal-pago">
+        <div class="modal-pasarela">
+            <span class="cerrar-modal" onclick="cerrarPasarela()">×</span>
+            <h3>Pasarela de Pago</h3>
+            
+            <div class="selector-pago">
+                <button class="btn-metodo activo" id="btn-tarjeta" onclick="cambiarMetodo('tarjeta')">💳 Tarjeta</button>
+                <button class="btn-metodo" id="btn-movil" onclick="cambiarMetodo('movil')">📱 Pago Móvil</button>
+            </div>
+
+            <div class="formulario-pago activo" id="form-tarjeta">
+                <div class="grupo-input">
+                    <label>Titular de la Tarjeta</label>
+                    <input type="text" id="nombre-tarjeta" placeholder="Ej. Maria Perez">
+                </div>
+                <div class="grupo-input">
+                    <label>Número de Tarjeta</label>
+                    <input type="text" id="num-tarjeta" placeholder="0000 0000 0000 0000" maxlength="19">
+                </div>
+                <div class="fila-inputs">
+                    <div class="grupo-input" style="flex: 1;">
+                        <label>Vencimiento</label>
+                        <input type="text" id="vencimiento" placeholder="MM/YY" maxlength="5">
+                    </div>
+                    <div class="grupo-input" style="flex: 1;">
+                        <label>CVV</label>
+                        <input type="password" id="cvv" placeholder="123" maxlength="3">
+                    </div>
+                </div>
+            </div>
+
+            <div class="formulario-pago" id="form-movil">
+                <div class="grupo-input">
+                    <label>Banco Emisor</label>
+                    <input type="text" id="banco-movil" placeholder="Ej. Banesco, Mercantil...">
+                </div>
+                <div class="grupo-input">
+                    <label>Número de Referencia</label>
+                    <input type="text" id="ref-movil" placeholder="Últimos 6 dígitos">
+                </div>
+                <div class="grupo-input">
+                    <label>Teléfono Origen</label>
+                    <input type="text" id="telf-movil" placeholder="0414-0000000">
+                </div>
+            </div>
+
+            <div class="grupo-terminos">
+                <input type="checkbox" id="check-terminos">
+                <label for="check-terminos">He leído y acepto los <a href="terminos.html" target="_blank">Términos y Condiciones</a>, y entiendo que la mercancía debe ser retirada presencialmente.</label>
+            </div>
+
+            <button class="btn-procesar" id="btn-comprar-final" onclick="procesarCompra()">Pagar Total</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Alaia Boutique. Todos los derechos reservados.</p>
+        <div style="margin-top: 10px;">
+            <a href="terminos.html">Términos y Condiciones</a>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script>
+        let miSessionId = localStorage.getItem('alaia_session');
+        if(!miSessionId){
+            miSessionId = 'sess_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('alaia_session', miSessionId);
+        }
+
+        setInterval(() => {
+            let tiempo = localStorage.getItem('carritoTiempo');
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            if (carrito.length > 0 && tiempo) {
+                if (Date.now() - parseInt(tiempo) >= 10 * 60 * 1000) {
+                    localStorage.removeItem('carritoAlaia');
+                    localStorage.removeItem('carritoTiempo');
+                    mostrarToast("⏳ Tiempo de compra expirado. Los productos han sido liberados.");
+                    setTimeout(() => { location.reload(); }, 3000);
+                }
+            }
+        }, 1000);
+
+        function mostrarToast(mensaje) {
+            const contenedor = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.classList.add('toast');
+            toast.innerHTML = `<span>✨</span> ${mensaje}`;
+            contenedor.appendChild(toast);
+            setTimeout(() => { toast.classList.add('mostrar'); }, 10);
+            setTimeout(() => {
+                toast.classList.remove('mostrar');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 3000);
+        }
+
+        function cargarCarrito() {
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            let contenedor = document.getElementById('contenedor-items');
+            let resumenTotal = document.getElementById('resumen-total');
+            
+            contenedor.innerHTML = ''; 
+            let total = 0;
+
+            if (carrito.length === 0) {
+                contenedor.innerHTML = '<li class="mensaje-vacio">Tu carrito está vacío 😔. ¡Ve al catálogo y agrega algo increíble!</li>';
+            } else {
+                carrito.forEach((producto, index) => {
+                    let subtotal = producto.precio * producto.cantidad;
+                    total += subtotal;
+                    let itemHTML = `
+                        <li class="item-carrito">
+                            <span class="item-info">${producto.cantidad}x ${producto.nombre}</span>
+                            <div>
+                                <span class="item-precio">$${subtotal.toFixed(2)}</span>
+                                <button class="btn-eliminar" onclick="eliminarDelCarrito(${index})">❌</button>
+                            </div>
+                        </li>
+                    `;
+                    contenedor.innerHTML += itemHTML;
+                });
+            }
+            resumenTotal.innerHTML = `Total a Pagar: <span style="color: #f94165;">$${total.toFixed(2)}</span>`;
+            document.getElementById('btn-comprar-final').innerText = `Pagar $${total.toFixed(2)}`;
+        }
+
+        async function eliminarDelCarrito(indice) {
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            let prodIdLibre = carrito[indice].id;
+            
+            await fetch('http://127.0.0.1:5000/api/liberar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ session_id: miSessionId, id: prodIdLibre })
+            });
+
+            carrito.splice(indice, 1);
+            if(carrito.length === 0){
+                localStorage.removeItem('carritoTiempo');
+            }
+            localStorage.setItem('carritoAlaia', JSON.stringify(carrito));
+            cargarCarrito(); 
+        }
+
+        function abrirPasarela() {
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            if (carrito.length === 0) {
+                mostrarToast("Tu carrito está vacío. ¡Agrega algo primero! 👗");
+                return;
+            }
+            document.getElementById('check-terminos').checked = false;
+            document.getElementById('modal-pago').style.display = 'flex';
+        }
+
+        function cerrarPasarela() {
+            document.getElementById('modal-pago').style.display = 'none';
+        }
+
+        function cambiarMetodo(metodo) {
+            document.getElementById('btn-tarjeta').classList.remove('activo');
+            document.getElementById('btn-movil').classList.remove('activo');
+            document.getElementById('form-tarjeta').classList.remove('activo');
+            document.getElementById('form-movil').classList.remove('activo');
+
+            if (metodo === 'tarjeta') {
+                document.getElementById('btn-tarjeta').classList.add('activo');
+                document.getElementById('form-tarjeta').classList.add('activo');
+            } else {
+                document.getElementById('btn-movil').classList.add('activo');
+                document.getElementById('form-movil').classList.add('activo');
+            }
+        }
+
+        async function procesarCompra() {
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            
+            let terminosAceptados = document.getElementById('check-terminos').checked;
+            if (!terminosAceptados) {
+                mostrarToast("❌ Debes aceptar los Términos y Condiciones para procesar el pago.");
+                return;
+            }
+
+            let metodo = document.getElementById('btn-tarjeta').classList.contains('activo') ? 'tarjeta' : 'movil';
+            
+            if(metodo === 'tarjeta') {
+                if(!document.getElementById('num-tarjeta').value || !document.getElementById('nombre-tarjeta').value) {
+                    mostrarToast("Por favor completa los datos de la tarjeta.");
+                    return;
+                }
+            } else {
+                if(!document.getElementById('ref-movil').value) {
+                    mostrarToast("Por favor ingresa el número de referencia.");
+                    return;
+                }
+            }
+
+            const btn = document.getElementById('btn-comprar-final');
+            btn.disabled = true;
+            btn.innerText = "Validando Pago...";
+
+            try {
+                const respuesta = await fetch('http://127.0.0.1:5000/api/comprar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ carrito: carrito, session_id: miSessionId })
+                });
+
+                const data = await respuesta.json();
+
+                if (respuesta.ok) {
+                    cerrarPasarela();
+                    mostrarToast("¡Pago procesado con éxito! Preparando tu pedido 🚚");
+                    localStorage.removeItem('carritoAlaia');
+                    localStorage.removeItem('carritoTiempo');
+                    cargarCarrito();
+                } else {
+                    mostrarToast(`Error: ${data.error}`);
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error("Error de conexión:", error);
+                mostrarToast("No se pudo conectar con el banco. Intenta de nuevo.");
+                btn.disabled = false;
+            }
+        }
+
+        cargarCarrito();
+    </script>
+</body>
+</html>

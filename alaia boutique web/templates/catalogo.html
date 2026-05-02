@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo | Alaia Boutique</title>
+    <style>
+        :root { --color-primario: #F6DFE3; --color-secundario: #f94165; --color-neutro: #ffffff; --texto-oscuro: #2c2c2c; --gris-claro: #f4f4f4; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--color-neutro); color: var(--texto-oscuro); }
+        header { background-color: var(--color-primario); padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 28px; font-weight: bold; color: var(--texto-oscuro); text-decoration: none; letter-spacing: 2px; }
+        .logo span { color: var(--color-secundario); }
+        nav ul { list-style: none; display: flex; gap: 20px; align-items: center; }
+        nav ul li a { text-decoration: none; color: var(--texto-oscuro); font-weight: 600; transition: color 0.3s ease; }
+        nav ul li a:hover { color: var(--color-secundario); }
+        .contenedor-catalogo { display: flex; padding: 40px 50px; gap: 40px; min-height: 80vh; }
+        .filtros { flex: 1; min-width: 200px; max-width: 250px; background-color: var(--gris-claro); padding: 20px; border-radius: 10px; height: fit-content; }
+        .filtros h3 { margin-bottom: 20px; color: var(--color-secundario); border-bottom: 2px solid var(--color-primario); padding-bottom: 10px; }
+        .lista-filtros { list-style: none; }
+        .lista-filtros li { margin-bottom: 15px; }
+        .btn-filtro { background: none; border: none; font-size: 1.1rem; color: var(--texto-oscuro); cursor: pointer; width: 100%; text-align: left; padding: 8px 10px; border-radius: 5px; transition: all 0.3s ease; }
+        .btn-filtro:hover, .btn-filtro.activo { background-color: var(--color-primario); color: var(--color-secundario); font-weight: bold; }
+        .productos { flex: 3; }
+        .encabezado-productos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 30px; }
+        .tarjeta-producto { background-color: var(--color-neutro); border: 1px solid #eee; border-radius: 10px; padding: 15px; transition: all 0.3s ease; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+        .tarjeta-producto:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .tarjeta-producto img { width: 100%; height: 280px; object-fit: cover; border-radius: 5px; margin-bottom: 15px; background-color: #e2e8f0; }
+        .tarjeta-producto h4 { font-size: 1.1rem; margin-bottom: 5px; color: var(--texto-oscuro); }
+        .precio { color: var(--color-secundario); font-weight: bold; font-size: 1.2rem; margin-bottom: 10px; }
+        .stock { font-size: 0.9rem; color: #888; margin-bottom: 15px; font-weight: bold; }
+        .btn-agregar { padding: 10px 20px; background-color: var(--color-neutro); color: var(--color-secundario); border: 2px solid var(--color-secundario); border-radius: 20px; cursor: pointer; font-weight: bold; transition: all 0.3s; width: 100%; }
+        .btn-agregar:hover { background-color: var(--color-secundario); color: var(--color-neutro); }
+        .btn-agotado { padding: 10px 20px; background-color: #e0e0e0; color: #888; border: 2px solid #e0e0e0; border-radius: 20px; cursor: not-allowed; font-weight: bold; width: 100%; }
+        .oculto { display: none; }
+        footer { background-color: var(--texto-oscuro); color: var(--color-neutro); text-align: center; padding: 20px 0; margin-top: auto; }
+        #toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background-color: var(--color-primario); color: var(--color-secundario); border-left: 5px solid var(--color-secundario); padding: 15px 25px; border-radius: 5px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); font-weight: bold; font-size: 1rem; display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateX(-50px); transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast.mostrar { opacity: 1; transform: translateX(0); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Alaia <span>Boutique</span></a>
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="carrito.html">Mi Carrito 🛒</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="contenedor-catalogo">
+        <aside class="filtros">
+            <h3>Categorías</h3>
+            <ul class="lista-filtros">
+                <li><button class="btn-filtro activo" onclick="filtrarProductos('todos')">Todo el Catálogo</button></li>
+                <li><button class="btn-filtro" onclick="filtrarProductos('vestido')">Vestidos</button></li>
+                <li><button class="btn-filtro" onclick="filtrarProductos('blusa')">Blusas & Tops</button></li>
+                <li><button class="btn-filtro" onclick="filtrarProductos('pantalon')">Pantalones</button></li>
+            </ul>
+        </aside>
+
+        <main class="productos">
+            <div class="encabezado-productos">
+                <h2>Nuestra Colección</h2>
+            </div>
+            <div class="grid-productos" id="contenedor-grid">
+                <p style="grid-column: 1 / -1; text-align: center;">Cargando inventario desde el sistema...</p>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Alaia Boutique. Todos los derechos reservados.</p>
+        <div style="margin-top: 10px;">
+            <a href="terminos.html" style="color: #F6DFE3; text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#f94165'" onmouseout="this.style.color='#F6DFE3'">Términos y Condiciones</a>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script>
+        let miSessionId = localStorage.getItem('alaia_session');
+        if(!miSessionId){
+            miSessionId = 'sess_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('alaia_session', miSessionId);
+        }
+
+       setInterval(() => {
+            let tiempo = localStorage.getItem('carritoTiempo');
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            if (carrito.length > 0 && tiempo) {
+                if (Date.now() - parseInt(tiempo) >= 10 * 60 * 1000) {
+                    localStorage.removeItem('carritoAlaia');
+                    localStorage.removeItem('carritoTiempo');
+                    
+                    mostrarToast("⏳ Tiempo de compra expirado. Los productos han sido liberados.");
+                    
+                    setTimeout(() => {
+                        location.reload();
+                    }, 3000);
+                }
+            }
+        }, 1000);
+
+        function mostrarToast(mensaje) {
+            const contenedor = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.classList.add('toast');
+            toast.innerHTML = `<span>✨</span> ${mensaje}`;
+            contenedor.appendChild(toast);
+            setTimeout(() => { toast.classList.add('mostrar'); }, 10);
+            setTimeout(() => {
+                toast.classList.remove('mostrar');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 3000);
+        }
+
+        function filtrarProductos(categoria) {
+            const botones = document.querySelectorAll('.btn-filtro');
+            botones.forEach(boton => boton.classList.remove('activo'));
+            event.target.classList.add('activo');
+
+            const productos = document.querySelectorAll('.tarjeta-producto');
+            productos.forEach(producto => {
+                const categoriaProducto = producto.getAttribute('data-categoria');
+                if (categoria === 'todos' || categoria === categoriaProducto) {
+                    producto.classList.remove('oculto');
+                } else {
+                    producto.classList.add('oculto');
+                }
+            });
+        }
+
+        async function agregarAlCarrito(id, nombre, precio, stockRestante) {
+            if (stockRestante < 1) {
+                mostrarToast(`❌ "${nombre}" está agotado.`);
+                return;
+            }
+
+            let carrito = JSON.parse(localStorage.getItem('carritoAlaia')) || [];
+            
+            if(carrito.length === 0){
+                localStorage.setItem('carritoTiempo', Date.now());
+            }
+
+            let itemExistente = carrito.find(item => item.id === id);
+            
+            if (itemExistente) {
+                itemExistente.cantidad += 1;
+            } else {
+                carrito.push({ id: id, nombre: nombre, precio: parseFloat(precio), cantidad: 1 });
+            }
+            
+            localStorage.setItem('carritoAlaia', JSON.stringify(carrito));
+            
+            await fetch('http://127.0.0.1:5000/api/reservar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ session_id: miSessionId, id: id })
+            });
+
+            mostrarToast(`¡Genial! Añadiste "${nombre}" al carrito 🛍️`);
+            cargarProductosDesdeAPI();
+        }
+
+        async function cargarProductosDesdeAPI() {
+            const contenedor = document.getElementById('contenedor-grid');
+            try {
+                const respuesta = await fetch('http://127.0.0.1:5000/api/productos');
+                const productos = await respuesta.json();
+
+                if (productos.length === 0) {
+                    contenedor.innerHTML = '<p style="grid-column: 1 / -1; text-align: center;">No hay productos disponibles en este momento.</p>';
+                    return;
+                }
+
+                let htmlAcumulado = "";
+
+                productos.forEach(prod => {
+                    let cat = "todos";
+                    let n = prod.nombre.toLowerCase();
+                    if(n.includes("vestido")) cat = "vestido";
+                    else if(n.includes("blusa") || n.includes("camisa") || n.includes("top")) cat = "blusa";
+                    else if(n.includes("pantalon") || n.includes("jean") || n.includes("short")) cat = "pantalon";
+
+                    let botonHTML = "";
+                    let textoStock = "";
+
+                    if (prod.stock > 0) {
+                        textoStock = `Disponibles: ${prod.stock}`;
+                        botonHTML = `<button class="btn-agregar" onclick="agregarAlCarrito(${prod.id}, '${prod.nombre}', ${prod.precio}, ${prod.stock})">Añadir al Carrito</button>`;
+                    } else {
+                        textoStock = `Agotado`;
+                        botonHTML = `<button class="btn-agotado" disabled>Agotado</button>`;
+                    }
+
+                    htmlAcumulado += `
+                        <div class="tarjeta-producto" data-categoria="${cat}">
+                            <img src="${prod.imagen}" alt="${prod.nombre}">
+                            <div>
+                                <h4>${prod.nombre}</h4>
+                                <p class="precio">$${prod.precio.toFixed(2)}</p>
+                                <p class="stock">${textoStock}</p>
+                                ${botonHTML}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                contenedor.innerHTML = htmlAcumulado;
+
+            } catch (error) {
+                console.error("Error al cargar:", error);
+                contenedor.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: red;">Error de conexión. Asegúrate de que el servidor Flask esté encendido.</p>';
+            }
+        }
+
+        cargarProductosDesdeAPI();
+    </script>
+</body>
+</html>
